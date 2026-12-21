@@ -1,6 +1,6 @@
-
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { getSatelliteById } from '../services/satelliteService';
 import {
   Satellite,
   ArrowLeft,
@@ -10,16 +10,48 @@ import {
   Orbit,
 } from 'lucide-react';
 
-import satellites from '../data/satellites';
-
 function SatelliteDetails() {
-  const { id } = useParams();
-  const navigate = useNavigate();
+  
+const { id } = useParams();
+const navigate = useNavigate();
 
-  const satellite = satellites.find(
-    (item) => item.id === id
+const [satellite, setSatellite] = useState(null);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState('');
+
+useEffect(() => {
+  const fetchSatelliteDetails = async () => {
+    try {
+      setLoading(true);
+      setError('');
+
+      const data = await getSatelliteById(id);
+      setSatellite(data);
+
+    } catch (err) {
+      setError('Unable to load satellite details.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchSatelliteDetails();
+}, [id]);
+if (loading) {
+  return (
+    <div className="p-6 text-center text-slate-500">
+      Loading satellite details...
+    </div>
   );
+}
 
+if (error) {
+  return (
+    <div className="p-6 text-center text-red-600">
+      {error}
+    </div>
+  );
+}
   if (!satellite) {
     return (
       <div className="p-6">
@@ -55,7 +87,7 @@ function SatelliteDetails() {
       <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">
-            {satellite.id}
+            {satellite.satellite_code}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             Individual Satellite Details and Monitoring
@@ -87,21 +119,21 @@ function SatelliteDetails() {
           <div>
             <p className="text-sm text-slate-500">Satellite ID</p>
             <p className="font-semibold text-slate-800 mt-1">
-              {satellite.id}
+              {satellite.satellite_code}
             </p>
           </div>
 
           <div>
             <p className="text-sm text-slate-500">Orbit Type</p>
             <p className="font-semibold text-slate-800 mt-1">
-              {satellite.orbit}
+              {satellite.orbit_type}
             </p>
           </div>
 
           <div>
             <p className="text-sm text-slate-500">Orbital Altitude</p>
             <p className="font-semibold text-slate-800 mt-1">
-              {satellite.altitude}
+              {satellite.altitude_km} km
             </p>
           </div>
 
@@ -133,18 +165,18 @@ function SatelliteDetails() {
               </p>
 
               <p className="text-xl font-bold text-slate-800">
-                {satellite.battery}%
+                {satellite.battery_level}%
               </p>
             </div>
 
             <div className="w-full bg-slate-100 rounded-full h-3">
               <div
                 className={`h-3 rounded-full transition-all duration-500 ${
-                  satellite.battery >= 70
+                  satellite.battery_level >= 70
                     ? 'bg-green-500'
                     : 'bg-amber-500'
                 }`}
-                style={{ width: `${satellite.battery}%` }}
+                style={{ width: `${satellite.battery_level}%` }}
               ></div>
             </div>
 
@@ -163,18 +195,18 @@ function SatelliteDetails() {
               </p>
 
               <p className="text-xl font-bold text-slate-800">
-                {satellite.signal}%
+                {satellite.signal_strength}%
               </p>
             </div>
 
             <div className="w-full bg-slate-100 rounded-full h-3">
               <div
                 className={`h-3 rounded-full transition-all duration-500 ${
-                  satellite.signal >= 70
+                  satellite.signal_strength >= 70
                     ? 'bg-blue-500'
                     : 'bg-amber-500'
                 }`}
-                style={{ width: `${satellite.signal}%` }}
+                style={{ width: `${satellite.signal_strength}%` }}
               ></div>
             </div>
 

@@ -1,0 +1,19 @@
+# Environment variables
+.env
+**/.env
+
+# Python virtual environments
+venv/
+**/venv/
+
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+*.py[cod]
+
+# Local editor settings
+.vscode/

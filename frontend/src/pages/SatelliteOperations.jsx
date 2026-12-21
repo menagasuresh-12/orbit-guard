@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import satellites from '../data/satellites';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { getSatellites } from '../services/satelliteService';
 import { Satellite, Search, Plus, Activity } from 'lucide-react';
 
 function SatelliteOperations() {
@@ -8,18 +8,53 @@ function SatelliteOperations() {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All Status');
 
-  const filteredSatellites = satellites.filter((satellite) => {
-    const matchesSearch =
-      satellite.id.toLowerCase().includes(searchTerm.toLowerCase());
+  const [satellites, setSatellites] = useState([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState('');
 
-    const matchesStatus =
-      statusFilter === 'All Status' ||
-      satellite.status === statusFilter;
+useEffect(() => {
+  const fetchSatellites = async () => {
+    try {
+      const data = await getSatellites();
+      setSatellites(data);
+    } catch (err) {
+      setError('Unable to load satellite data. Please check the backend.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    return matchesSearch && matchesStatus;
-  });
+  fetchSatellites();
+}, []);
 
+ const filteredSatellites = satellites.filter((satellite) => {
+  const matchesSearch =
+    satellite.satellite_code
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+  const matchesStatus =
+    statusFilter === 'All Status' ||
+    satellite.status === statusFilter;
+
+  return matchesSearch && matchesStatus;
+});
+if (loading) {
   return (
+    <div className="p-6 text-center text-slate-500">
+      Loading satellite data...
+    </div>
+  );
+}
+
+if (error) {
+  return (
+    <div className="p-6 text-center text-red-600">
+      {error}
+    </div>
+  );
+}
+  return ( 
     <div className="p-6 space-y-6">
 
       <div>
@@ -87,11 +122,11 @@ function SatelliteOperations() {
 
                 <div>
                   <h2 className="font-semibold text-slate-800">
-                    {satellite.id}
+                    {satellite.satellite_code}
                   </h2>
 
                   <p className="text-xs text-slate-500">
-                    {satellite.orbit}
+                    {satellite.orbit_type}
                   </p>
                 </div>
 
@@ -111,7 +146,7 @@ function SatelliteOperations() {
               Orbital Altitude
 
               <p className="font-semibold text-slate-800 mt-1">
-                {satellite.altitude}
+                {satellite.altitude_km} km
               </p>
             </div>
 
@@ -123,7 +158,7 @@ function SatelliteOperations() {
                 </p>
 
                 <p className="text-lg font-semibold text-slate-800">
-                  {satellite.battery}%
+                  {satellite.battery_level}%
                 </p>
               </div>
 
@@ -133,7 +168,7 @@ function SatelliteOperations() {
                 </p>
 
                 <p className="text-lg font-semibold text-slate-800">
-                  {satellite.signal}%
+                  {satellite.signal_strength}%
                 </p>
               </div>
 
