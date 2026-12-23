@@ -1,3 +1,5 @@
+
+from app.api.telemetry import router as telemetry_router
 from app.api.satellites import router as satellite_router
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,6 +22,7 @@ app.add_middleware(
 )
 
 app.include_router(satellite_router)
+app.include_router(telemetry_router)
 
 @app.get("/")
 def home():
